@@ -1,5 +1,5 @@
 #ifndef GNOMESORT_H
 #define GNOMESORT_H
 
-void GnomeSort(int *arr, int size);
+void GnomeSort(int *mass, int n);
 #endif // GNOMESORT_H
