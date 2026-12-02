@@ -4,4 +4,8 @@ CONFIG -= app_bundle
 CONFIG -= qt
 
 SOURCES += \
+        GnomeSort.cpp \
         main.cpp
+
+HEADERS += \
+    GnomeSort.h
