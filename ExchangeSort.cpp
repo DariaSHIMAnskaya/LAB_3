@@ -1,6 +1,6 @@
 #include "ExchangeSort.h"
 
-void ExchangeSort(int mass[], int n)
+void ExchangeSort(int *mass, int n)
 {
     int i, j, temp;
 

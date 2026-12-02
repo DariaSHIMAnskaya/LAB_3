@@ -1,6 +1,6 @@
 #include "GnomeSort.h"
 
-void GnomeSort(int mass[], int n)
+void GnomeSort(int *mass, int n)
 {
     int i = 0;
     int temp;

@@ -6,8 +6,10 @@ CONFIG -= qt
 SOURCES += \
         ExchangeSort.cpp \
         GnomeSort.cpp \
+        InsertionSort.cpp \
         main.cpp
 
 HEADERS += \
     ExchangeSort.h \
-    GnomeSort.h
+    GnomeSort.h \
+    InsertionSort.h
