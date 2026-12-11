@@ -1,85 +1,118 @@
-#include <stdio.h>
-#include "GnomeSort.h"
-#include "ExchangeSort.h"
-#include "InsertionSort.h"
-#include "SelectionSort.h"
-
-#define MAX_SIZE 100
-
-/* Вывод массива */
-void PrintMass(int *mass, int n)
+#include <stdio.h>         // Подключаем библиотеку стандартного ввода-вывода (для printf и scanf)
+#include <stdlib.h>        // Подключаем стандартную библиотеку для работы с памятью (calloc и free)
+#include "GnomeSort.h"     // Подключаем свой заголовочный файл с функцией гномьей сортировки
+#include "ExchangeSort.h"  // Подключаем свой заголовочный файл с функцией обменной сортировки
+#include "InsertionSort.h" // Подключаем свой заголовочный файл с функцией сортировки вставками
+#include "SelectionSort.h" // Подключаем свой заголовочный файл с функцией сортировки выбором
+#define MAX_ELEMENTS 100000 // Задаём максимально допустимый размер массива
+/* Функция выделения памяти под динамический массив */
+int *CreateArray(size_t n) // Функция принимает размер n и возвращает указатель на первый элемент (int *)
 {
-    int i;
-
-    for (i = 0; i < n; i++)
+    // Дополнительно проверяем границы внутри самой функции
+    if (n == 0 || n > MAX_ELEMENTS)
     {
-        printf("%d ", mass[i]);
+        return NULL;
     }
-    printf("\n");
+    // Выделяем память под n элементов размера int и обнуляем её; (int *) приводит тип указателя
+    int *ptr = (int *)calloc(n, sizeof(int));
+    return ptr; // Возвращаем адрес выделенной памяти (или NULL, если памяти не хватило)
 }
 
-int main(void)
+/* Функция вывода массива на экран */
+void PrintMass(int *mass, size_t n) // Принимает указатель на массив и его размер (ничего не возвращает — void)
 {
-    int mass[MAX_SIZE];
-    int n, i, choice;
+    int i; // Объявляем переменную-счётчик для цикла
 
-    printf("Enter the number of elements (1...%d): ", MAX_SIZE);
-
-    if (scanf("%d", &n) != 1 || n < 1 || n > MAX_SIZE)
+    for (size_t i = 0; i < n; i++) // Проходим по всем индексам массива от 0 до n-1
     {
-        printf("Error: invalid number of elements\n");
+        printf("%d ", mass[i]); // Выводим текущий элемент массива (%d — целое число) и пробел после него
     }
-    else
+    printf("\n"); // После вывода всех элементов переводим курсор на новую строку
+}
+
+/* Главная функция, с которой начинается выполнение программы */
+int main(void) // void означает, что функция не принимает аргументов
+{
+    int *mass = NULL; // Создаём указатель на массив; ставим NULL, чтобы он не указывал на случайный мусор
+    int tmp_n = 0;   // Временная переменная для безопасного чтения через scanf
+    size_t n = 0;        // Переменная для хранения количества элементов массива
+    size_t i = 0;        // Счётчик для циклов
+    int choice = 0;   // Переменная для хранения номера выбранной сортировки
+
+    printf("Enter the number of elements 1...%d: ", MAX_ELEMENTS); // Просим пользователя ввести размер массива
+
+    // Считываем число в n. Если scanf вернул не 1 (ввели буквы) ИЛИ число меньше 1:
+    if (scanf("%d", &tmp_n) != 1 || tmp_n < 1 || tmp_n > MAX_ELEMENTS)
     {
-        printf("Enter %d integers: ", n);
+        printf("Error: invalid number of elements\n"); // Выводим сообщение об ошибке ввода размера
+    }
+    else // Если размер введён корректно (целое число >= 1)
+    {
+        n = (size_t)temp_n; // Переносим проверенное положительное число в переменную типа size_t
+        mass = CreateArray(n); // Вызываем нашу функцию и сохраняем адрес нового массива в mass
 
-        /* читаем числа; цикл остановится, если ввели не число */
-        for (i = 0; i < n && scanf("%d", &mass[i]) == 1; i++)
+        if (mass == NULL) // Проверяем, смогла ли система выделить память (если нет, вернётся NULL)
         {
+            printf("Error: not enough memory\n"); // Выводим ошибку нехватки памяти
         }
-
-        if (i < n)
+        else // Если память успешно выделена
         {
-            printf("Error: an invalid value was entered\n");
-        }
-        else
-        {
-            printf("Choose a sorting algorithm:\n");
-            printf("1 - GnomeSort\n");
-            printf("2 - ExchangeSort\n");
-            printf("3 - InsertionSort\n");
-            printf("4 - SelectionSort\n");
-            printf("Your choice: ");
+            printf("Enter %zu integers: ", n); // Просим ввести n целых чисел || %zu — спецификатор формата для вывода типа size_t
 
-            /* сразу проверяем: ввели число и оно от 1 до 4 */
-            if (scanf("%d", &choice) != 1 || choice < 1 || choice > 4)
+            // Хитрый цикл: работает, пока не наберётся n чисел И пока scanf успешно читает очередное число
+            for (i = 0; i < n && scanf("%d", &mass[i]) == 1; i++)
             {
-                printf("Error: invalid menu choice\n");
+                // Тело цикла пустое, так как само чтение и запись происходят прямо в условии цикла
             }
-            else
+
+            // Если цикл прервался раньше, чем i дошло до n (значит, пользователь ввёл букву вместо числа)
+            if (i < n)
             {
-                /* выбираем сортировку по номеру */
-                if (choice == 1)
-                {
-                    GnomeSort(mass, n);
-                }
-                else if (choice == 2)
-                {
-                    ExchangeSort(mass, n);
-                }
-                else if (choice == 3)
-                {
-                    InsertionSort(mass, n);
-                }
-                else if (choice == 4)
-                {
-                    SelectionSort(mass, n);
-                }
-                printf("Sorted array: ");
-                PrintMass(mass, n);
+                printf("Error: an invalid value was entered\n"); // Сообщаем об ошибке ввода элементов
             }
+            else // Если все n чисел успешно считаны в массив
+            {
+                printf("Choose a sorting algorithm:\n"); // Выводим меню выбора алгоритма
+                printf("1 - GnomeSort\n");               // Вариант 1
+                printf("2 - ExchangeSort\n");            // Вариант 2
+                printf("3 - InsertionSort\n");           // Вариант 3
+                printf("4 - SelectionSort\n");           // Вариант 4
+                printf("Your choice: ");                 // Приглашение ко вводу
+
+                // Читаем выбор. Проверяем: введено ли число, и попадает ли оно в диапазон от 1 до 4
+                if (scanf("%d", &choice) != 1 || choice < 1 || choice > 4)
+                {
+                    printf("Error: invalid menu choice\n"); // Если ввели не число, или число < 1 или > 4 — ошибка
+                }
+                else // Если пункт меню выбран верно
+                {
+                    if (choice == 1) // Если выбрана единица
+                    {
+                        GnomeSort(mass, n); // Вызываем гномью сортировку, передавая ей массив и его размер
+                    }
+                    else if (choice == 2) // Иначе, если выбрана двойка
+                    {
+                        ExchangeSort(mass, n); // Вызываем обменную сортировку
+                    }
+                    else if (choice == 3) // Иначе, если выбрана тройка
+                    {
+                        InsertionSort(mass, n); // Вызываем сортировку вставками
+                    }
+                    else if (choice == 4) // Иначе, если выбрана четвёрка
+                    {
+                        SelectionSort(mass, n); // Вызываем сортировку выбором
+                    }
+
+                    printf("Sorted array: "); // Выводим заголовок перед результатом
+                    PrintMass(mass, n);       // Вызываем нашу функцию для печати отсортированного массива
+                }
+            }
+
+            // Освобождаем выделенную динамическую память (делаем это даже если были ошибки ввода выше)
+            free(mass);
+            mass = NULL; // Зануляем указатель (хорошая практика, чтобы случайно не обратиться к удалённой памяти)
         }
     }
 
-    return 0;
+    return 0; // Завершаем программу и возвращаем 0 (сигнал операционной системе, что всё прошло штатно)
 }
