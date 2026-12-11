@@ -1,8 +1,13 @@
 #include "GnomeSort.h"
 
-void GnomeSort(int *mass, int n)
+void GnomeSort(int *mass, size_t n)
 {
-    int i = 0;
+    // Защита от пустого массива (n == 0), чтобы n - 1 не превратилось в огромное число
+    if (n < 2)
+    {
+        return;
+    }
+    size_t i = 0;
     int temp;
 
     while (i < n - 1)

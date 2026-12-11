@@ -1,8 +1,14 @@
 #include "InsertionSort.h"
 
-void InsertionSort(int *mass, int n)
+void InsertionSort(int *mass, size_t n)
 {
-    int i, j, k, x;
+    // Защита от пустого массива (n == 0) и массива из 1 элемента
+    if (n < 2)
+    {
+        return;
+    }
+    size_t i, j, k;
+    int x;
 
     for (i = 0; i < n - 1; i++)
     {
@@ -17,9 +23,9 @@ void InsertionSort(int *mass, int n)
         }
 
         /* сдвигаем элементы с j-го по i-й вправо на одну позицию */
-        for (k = i; k >= j; k--)
+        for (k = i + 1; k >= j; k--)
         {
-            mass[k + 1] = mass[k];
+            mass[k] = mass[k - 1];
         }
 
         mass[j] = x; /* ставим значение на найденное место */

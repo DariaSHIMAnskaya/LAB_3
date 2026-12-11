@@ -1,8 +1,13 @@
 #include "ExchangeSort.h"
 
-void ExchangeSort(int *mass, int n)
+void ExchangeSort(int *mass, size_t n)
 {
-    int i, j, temp;
+    if (n < 2)
+    {
+        return;
+    }
+    size_t i, j;
+    int temp;
 
     for (i = 0; i < n - 1; i++)
     {
