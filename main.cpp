@@ -1,116 +1,112 @@
 #include <stdio.h>         // Подключаем библиотеку стандартного ввода-вывода (для printf и scanf)
 #include <stdlib.h>        // Подключаем стандартную библиотеку для работы с памятью (calloc и free)
-#include "GnomeSort.h"     // Подключаем свой заголовочный файл с функцией гномьей сортировки
-#include "ExchangeSort.h"  // Подключаем свой заголовочный файл с функцией обменной сортировки
-#include "InsertionSort.h" // Подключаем свой заголовочный файл с функцией сортировки вставками
-#include "SelectionSort.h" // Подключаем свой заголовочный файл с функцией сортировки выбором
-#define MAX_ELEMENTS 100000 // Задаём максимально допустимый размер массива
+#include "GnomeSort.h"
+#include "ExchangeSort.h"
+#include "InsertionSort.h"
+#include "SelectionSort.h"
+#define MAX_ELEMENTS 100000 // макс допустимый размер массива
+
 /* Функция выделения памяти под динамический массив */
-int *CreateArray(size_t n) // Функция принимает размер n и возвращает указатель на первый элемент (int *)
+int *CreateArray(size_t n) // Возвращает адрес массива или NULL, если память выделить не удалось
 {
-    // Дополнительно проверяем границы внутри самой функции
+    // проверяем границы
     if (n == 0 || n > MAX_ELEMENTS)
     {
         return NULL;
     }
     // Выделяем память под n элементов размера int и обнуляем её; (int *) приводит тип указателя
     int *ptr = (int *)calloc(n, sizeof(int));
-    return ptr; // Возвращаем адрес выделенной памяти (или NULL, если памяти не хватило)
+    return ptr; // Возвращаем адрес выделенной памяти
 }
 
 /* Функция вывода массива на экран */
-void PrintMass(int *mass, size_t n) // Принимает указатель на массив и его размер (ничего не возвращает — void)
+void PrintMass(int *mass, size_t n) // Принимает указатель на массив и его размер
 {
     for (size_t i = 0; i < n; i++) // Проходим по всем индексам массива от 0 до n-1
     {
-        printf("%d ", mass[i]); // Выводим текущий элемент массива (%d — целое число) и пробел после него
+        printf("%d ", mass[i]);
     }
-    printf("\n"); // После вывода всех элементов переводим курсор на новую строку
+    printf("\n");
 }
 
-/* Главная функция, с которой начинается выполнение программы */
-int main(void) // void означает, что функция не принимает аргументов
+/* Главная функция */
+int main(void)
 {
-    int *mass = NULL; // Создаём указатель на массив; ставим NULL, чтобы он не указывал на случайный мусор
-    int tmp_n = 0;   // Временная переменная для безопасного чтения через scanf
-    size_t n = 0;        // Переменная для хранения количества элементов массива
-    size_t i = 0;        // Счётчик для циклов
-    int choice = 0;   // Переменная для хранения номера выбранной сортировки
+    int *mass = NULL; // указатель на массив
+    int tmp_n = 0;   // для безопасного чтения через scanf
+    size_t n = 0;        // количество эл-ов массива
+    size_t i = 0;        // счётчик для циклов
+    int choice = 0;   // хранение номера выбранной сортировки
 
-    printf("Enter the number of elements 1...%d: ", MAX_ELEMENTS); // Просим пользователя ввести размер массива
+    printf("Enter the number of elements 1...%d: ", MAX_ELEMENTS);
 
-    // Считываем число в n. Если scanf вернул не 1 (ввели буквы) ИЛИ число меньше 1:
     if (scanf("%d", &tmp_n) != 1 || tmp_n < 1 || tmp_n > MAX_ELEMENTS)
     {
-        printf("Error: invalid number of elements\n"); // Выводим сообщение об ошибке ввода размера
+        printf("Error: invalid number of elements\n");
     }
-    else // Если размер введён корректно (целое число >= 1)
+    else
     {
-        n = (size_t)tmp_n; // Переносим проверенное положительное число в переменную типа size_t
-        mass = CreateArray(n); // Вызываем нашу функцию и сохраняем адрес нового массива в mass
+        n = (size_t)tmp_n; // проверенное положительное число в переменную типа size_t
+        mass = CreateArray(n); // Вызываем функцию и сохраняем адрес нового массива в mass
 
-        if (mass == NULL) // Проверяем, смогла ли система выделить память (если нет, вернётся NULL)
+        if (mass == NULL)
         {
-            printf("Error: not enough memory\n"); // Выводим ошибку нехватки памяти
+            printf("Error: not enough memory\n");
         }
-        else // Если память успешно выделена
+        else
         {
-            printf("Enter %zu integers: ", n); // Просим ввести n целых чисел || %zu — спецификатор формата для вывода типа size_t
+            printf("Enter %zu integers: ", n); // %zu —  для вывода типа size_t
 
-            // Хитрый цикл: работает, пока не наберётся n чисел И пока scanf успешно читает очередное число
             for (i = 0; i < n && scanf("%d", &mass[i]) == 1; i++)
             {
-                // Тело цикла пустое, так как само чтение и запись происходят прямо в условии цикла
+                // Тело цикла пустое, чтение и запись в условии цикла
             }
-
-            // Если цикл прервался раньше, чем i дошло до n (значит, пользователь ввёл букву вместо числа)
             if (i < n)
             {
-                printf("Error: an invalid value was entered\n"); // Сообщаем об ошибке ввода элементов
+                printf("Error: an invalid value was entered\n");
             }
-            else // Если все n чисел успешно считаны в массив
+            else
             {
-                printf("Choose a sorting algorithm:\n"); // Выводим меню выбора алгоритма
-                printf("1 - GnomeSort\n");               // Вариант 1
-                printf("2 - ExchangeSort\n");            // Вариант 2
-                printf("3 - InsertionSort\n");           // Вариант 3
-                printf("4 - SelectionSort\n");           // Вариант 4
-                printf("Your choice: ");                 // Приглашение ко вводу
+                printf("Choose a sorting algorithm:\n");
+                printf("1 - GnomeSort\n");
+                printf("2 - ExchangeSort\n");
+                printf("3 - InsertionSort\n");
+                printf("4 - SelectionSort\n");
+                printf("Your choice: ");
 
-                // Читаем выбор. Проверяем: введено ли число, и попадает ли оно в диапазон от 1 до 4
                 if (scanf("%d", &choice) != 1 || choice < 1 || choice > 4)
                 {
-                    printf("Error: invalid menu choice\n"); // Если ввели не число, или число < 1 или > 4 — ошибка
+                    printf("Error: invalid menu choice\n");
                 }
-                else // Если пункт меню выбран верно
+                else
                 {
-                    if (choice == 1) // Если выбрана единица
+                    if (choice == 1)
                     {
-                        GnomeSort(mass, n); // Вызываем гномью сортировку, передавая ей массив и его размер
+                        GnomeSort(mass, n);
                     }
-                    else if (choice == 2) // Иначе, если выбрана двойка
+                    else if (choice == 2)
                     {
-                        ExchangeSort(mass, n); // Вызываем обменную сортировку
+                        ExchangeSort(mass, n);
                     }
-                    else if (choice == 3) // Иначе, если выбрана тройка
+                    else if (choice == 3)
                     {
-                        InsertionSort(mass, n); // Вызываем сортировку вставками
+                        InsertionSort(mass, n);
                     }
-                    else if (choice == 4) // Иначе, если выбрана четвёрка
+                    else if (choice == 4)
                     {
-                        SelectionSort(mass, n); // Вызываем сортировку выбором
+                        SelectionSort(mass, n);
                     }
 
-                    printf("Sorted array: "); // Выводим заголовок перед результатом
-                    PrintMass(mass, n);       // Вызываем нашу функцию для печати отсортированного массива
+                    printf("Sorted array: ");
+                    PrintMass(mass, n);
                 }
             }
 
-            // Освобождаем выделенную динамическую память (делаем это даже если были ошибки ввода выше)
+            // Освобождаем выделенную динамическую память
             free(mass);
-            mass = NULL; // Зануляем указатель (хорошая практика, чтобы случайно не обратиться к удалённой памяти)
+            mass = NULL; // Зануляем указатель, чтобы не обратиться к удалённой памяти
         }
     }
 
-    return 0; // Завершаем программу и возвращаем 0 (сигнал операционной системе, что всё прошло штатно)
+    return 0;
 }
