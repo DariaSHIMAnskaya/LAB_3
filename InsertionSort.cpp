@@ -23,7 +23,7 @@ void InsertionSort(int *mass, size_t n)
         }
 
         /* сдвигаем элементы с j-го по i-й вправо на одну позицию */
-        for (k = i + 1; k >= j; k--)
+        for (k = i + 1; k > j; k--)
         {
             mass[k] = mass[k - 1];
         }
