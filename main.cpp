@@ -4,7 +4,141 @@
 #include "ExchangeSort.h"
 #include "InsertionSort.h"
 #include "SelectionSort.h"
+#include <time.h>          // для clock() - замер времени
+
 #define MAX_ELEMENTS 100000 // макс допустимый размер массива
+
+
+/* Информационная таблица замеров */
+#define TAB_ROWS 12   // 4 сортировки * 3 типа массива
+#define TAB_SIZE 1000 // для замеров
+
+enum TypeSort { Gnome, Exchange, Insertion, Selection }; // тип сортировки
+enum TypeArray { Down, Up, Random };                     // тип массива: по убыванию, по возрастанию, рандомно
+
+struct SortTab // одна строка таблицы
+{
+    enum TypeSort typeSort;
+    enum TypeArray typeArray;
+    int size;
+    clock_t time;
+};
+
+const char *sortNames[] = {"Gnome", "Exchange", "Insertion", "Selection"};
+const char *arrayNames[] = {"Down", "Up", "Random"};
+
+/* Заполняет массив нужным образом */
+void FillArray(int *mass, int n, enum TypeArray type)
+{
+    if (type == Random)
+    {
+        srand(12345); // одинаковый случайный массив
+    }
+    for (int i = 0; i < n; i++)
+    {
+        if (type == Down)
+        {
+            mass[i] = n - i;
+        }
+        else if (type == Up)
+        {
+            mass[i] = i;
+        }
+        else
+        {
+            mass[i] = rand() % 10000;
+        }
+    }
+}
+
+/* Печатает таблицу в порядке, который задан массивом индексов tаbIx */
+void PrintTable(struct SortTab *tab, int *tabIx)
+{
+    printf("--------------------------------------------------------------\n");
+    printf("%-12s | %-10s | %-8s | %-10s | %s\n", "Sort Type", "Array Type", "Size", "Time (tik)", "Time (sec)");
+    printf("--------------------------------------------------------------\n");
+    for (int i = 0; i < TAB_ROWS; i++)
+    {
+        struct SortTab row = tab[tabIx[i]];
+        printf("%-12s | %-10s | %-8d | %-10ld | %.6f\n", sortNames[row.typeSort], arrayNames[row.typeArray],
+               row.size, (long)row.time, (double)row.time / CLOCKS_PER_SEC);
+    }
+    printf("--------------------------------------------------------------\n");
+}
+
+/* Сортировка таблицы по возрастанию времени: меняем местами не строки, а их номера в tаbIx */
+void SortTabByTime(struct SortTab *tab, int *tabIx)
+{
+    int i = 0;
+    int temp;
+
+    while (i < TAB_ROWS - 1)
+    {
+        if (tab[tabIx[i]].time > tab[tabIx[i + 1]].time)
+        {
+            temp = tabIx[i];
+            tabIx[i] = tabIx[i + 1];
+            tabIx[i + 1] = temp;
+            i = 0;
+        }
+        else
+        {
+            i++;
+        }
+    }
+}
+
+/* Замеряет все сортировки на всех типах массива и печатает две таблицы */
+void ShowTable(void)
+{
+    struct SortTab tab[TAB_ROWS]; // сама таблица (остаётся в порядке измерений)
+    int tabIx[TAB_ROWS];          // номера строк таблицы (их порядок меняем при сортировке)
+    int mass[TAB_SIZE];
+    int k = 0;
+    clock_t start;
+
+    for (int s = 0; s < 4; s++)
+    {
+        for (int a = 0; a < 3; a++)
+        {
+            FillArray(mass, TAB_SIZE, (enum TypeArray)a);
+
+            start = clock();
+            if (s == Gnome)
+            {
+                GnomeSort(mass, TAB_SIZE);
+            }
+            else if (s == Exchange)
+            {
+                ExchangeSort(mass, TAB_SIZE);
+            }
+            else if (s == Insertion)
+            {
+                InsertionSort(mass, TAB_SIZE);
+            }
+            else
+            {
+                SelectionSort(mass, TAB_SIZE);
+            }
+
+            tab[k].typeSort = (enum TypeSort)s;
+            tab[k].typeArray = (enum TypeArray)a;
+            tab[k].size = TAB_SIZE;
+            tab[k].time = clock() - start;
+            tabIx[k] = k;
+            k++;
+        }
+    }
+
+    printf("Original table:\n");
+    PrintTable(tab, tabIx);
+
+    SortTabByTime(tab, tabIx);
+
+    printf("\nSorted table (from the fastest to the slowest):\n");
+    PrintTable(tab, tabIx);
+}
+
 
 /* Функция выделения памяти под динамический массив */
 int *CreateArray(size_t n) // Возвращает адрес массива или NULL, если память выделить не удалось
@@ -99,6 +233,9 @@ int main(void)
 
                     printf("Sorted array: ");
                     PrintMass(mass, n);
+
+                    printf("\nTiming table:\n");
+                    ShowTable();
                 }
             }
 
